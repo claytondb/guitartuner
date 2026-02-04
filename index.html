@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guitar Tuner - Free Online Chromatic Tuner</title>
+    <meta name="description" content="Free online guitar tuner. Tune your guitar, bass, ukulele, or any instrument with your microphone. Simple and accurate.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin: 30px 0 10px;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        /* Tuner display */
+        .tuner-display {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .note-display {
+            font-size: 6rem;
+            font-weight: 700;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .note-display .octave {
+            font-size: 2rem;
+            vertical-align: super;
+            opacity: 0.6;
+        }
+
+        .frequency {
+            font-size: 1.2rem;
+            color: #888;
+            margin-top: 10px;
+        }
+
+        /* Cents meter */
+        .cents-meter {
+            margin: 30px 0;
+            position: relative;
+            height: 60px;
+        }
+
+        .meter-bar {
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            position: relative;
+            overflow: visible;
+        }
+
+        .meter-center {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 28px;
+            background: #4ECDC4;
+            border-radius: 2px;
+        }
+
+        .meter-indicator {
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: #fff;
+            border-radius: 50%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            transition: left 0.1s ease-out;
+        }
+
+        .meter-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .cents-value {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-top: 10px;
+        }
+
+        .cents-value.flat { color: #FF6B6B; }
+        .cents-value.sharp { color: #FFE66D; }
+        .cents-value.in-tune { color: #4ECDC4; }
+
+        /* Status indicator */
+        .status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #666;
+        }
+
+        .status-dot.listening {
+            background: #4ECDC4;
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-dot.in-tune {
+            background: #4ECDC4;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        /* Start button */
+        .start-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(78, 205, 196, 0.4);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .start-btn.stop {
+            background: linear-gradient(135deg, #FF6B6B 0%, #ee5a5a 100%);
+        }
+
+        /* Instrument presets */
+        .presets {
+            margin: 20px 0;
+        }
+
+        .presets h3 {
+            font-size: 0.9rem;
+            color: #888;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .preset-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .preset-btn {
+            padding: 10px 16px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .preset-btn:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .preset-btn.active {
+            background: rgba(78, 205, 196, 0.3);
+            border-color: #4ECDC4;
+        }
+
+        /* Reference notes */
+        .reference-notes {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .ref-note {
+            padding: 12px 8px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ref-note:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .ref-note.playing {
+            background: rgba(78, 205, 196, 0.3);
+            border-color: #4ECDC4;
+        }
+
+        .ref-note .name {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .ref-note .freq {
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: auto;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        /* Permission denied message */
+        .error-msg {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* In-tune flash effect */
+        .tuner-display.in-tune {
+            box-shadow: 0 0 30px rgba(78, 205, 196, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎸 Guitar Tuner</h1>
+        <p class="subtitle">Free chromatic tuner for any instrument</p>
+
+        <div class="tuner-display" id="tuner-display">
+            <div class="note-display" id="note-display">--</div>
+            <div class="frequency" id="frequency">-- Hz</div>
+            
+            <div class="cents-meter">
+                <div class="meter-bar">
+                    <div class="meter-center"></div>
+                    <div class="meter-indicator" id="meter-indicator"></div>
+                </div>
+                <div class="meter-labels">
+                    <span>♭ Flat</span>
+                    <span>In Tune</span>
+                    <span>Sharp ♯</span>
+                </div>
+            </div>
+            
+            <div class="cents-value" id="cents-value">0 cents</div>
+        </div>
+
+        <div class="status" id="status">
+            <div class="status-dot" id="status-dot"></div>
+            <span id="status-text">Click Start to begin tuning</span>
+        </div>
+
+        <div id="error-container"></div>
+
+        <button class="start-btn" id="start-btn" onclick="toggleTuner()">
+            🎤 Start Tuner
+        </button>
+
+        <div class="presets">
+            <h3>Reference Notes</h3>
+            <div class="preset-buttons">
+                <button class="preset-btn active" data-preset="guitar">Guitar</button>
+                <button class="preset-btn" data-preset="bass">Bass</button>
+                <button class="preset-btn" data-preset="ukulele">Ukulele</button>
+                <button class="preset-btn" data-preset="violin">Violin</button>
+            </div>
+            
+            <div class="reference-notes" id="reference-notes">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Uses your microphone (nothing is recorded or sent anywhere)</p>
+    </footer>
+
+    <script>
+        // Note frequencies
+        const noteStrings = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        
+        // Instrument presets
+        const presets = {
+            guitar: [
+                { name: 'E2', freq: 82.41 },
+                { name: 'A2', freq: 110.00 },
+                { name: 'D3', freq: 146.83 },
+                { name: 'G3', freq: 196.00 },
+                { name: 'B3', freq: 246.94 },
+                { name: 'E4', freq: 329.63 }
+            ],
+            bass: [
+                { name: 'E1', freq: 41.20 },
+                { name: 'A1', freq: 55.00 },
+                { name: 'D2', freq: 73.42 },
+                { name: 'G2', freq: 98.00 },
+                { name: '', freq: 0 },
+                { name: '', freq: 0 }
+            ],
+            ukulele: [
+                { name: 'G4', freq: 392.00 },
+                { name: 'C4', freq: 261.63 },
+                { name: 'E4', freq: 329.63 },
+                { name: 'A4', freq: 440.00 },
+                { name: '', freq: 0 },
+                { name: '', freq: 0 }
+            ],
+            violin: [
+                { name: 'G3', freq: 196.00 },
+                { name: 'D4', freq: 293.66 },
+                { name: 'A4', freq: 440.00 },
+                { name: 'E5', freq: 659.25 },
+                { name: '', freq: 0 },
+                { name: '', freq: 0 }
+            ]
+        };
+
+        let audioContext = null;
+        let analyser = null;
+        let microphone = null;
+        let rafId = null;
+        let isRunning = false;
+        let currentPreset = 'guitar';
+
+        // Audio context for reference tones
+        let toneContext = null;
+        let toneOscillator = null;
+
+        // DOM elements
+        const noteDisplay = document.getElementById('note-display');
+        const frequencyDisplay = document.getElementById('frequency');
+        const centsValue = document.getElementById('cents-value');
+        const meterIndicator = document.getElementById('meter-indicator');
+        const statusDot = document.getElementById('status-dot');
+        const statusText = document.getElementById('status-text');
+        const startBtn = document.getElementById('start-btn');
+        const tunerDisplay = document.getElementById('tuner-display');
+        const referenceNotes = document.getElementById('reference-notes');
+        const errorContainer = document.getElementById('error-container');
+
+        // Initialize presets
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentPreset = btn.dataset.preset;
+                renderReferenceNotes();
+            });
+        });
+
+        function renderReferenceNotes() {
+            const notes = presets[currentPreset];
+            referenceNotes.innerHTML = notes.map((note, i) => {
+                if (!note.name) return '<div></div>';
+                return `
+                    <div class="ref-note" onclick="playReferenceNote(${note.freq}, this)">
+                        <div class="name">${note.name}</div>
+                        <div class="freq">${note.freq.toFixed(1)} Hz</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function playReferenceNote(freq, element) {
+            if (!toneContext) {
+                toneContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            // Stop any playing tone
+            if (toneOscillator) {
+                toneOscillator.stop();
+                document.querySelectorAll('.ref-note').forEach(n => n.classList.remove('playing'));
+            }
+
+            // Create oscillator
+            toneOscillator = toneContext.createOscillator();
+            const gainNode = toneContext.createGain();
+            
+            toneOscillator.type = 'sine';
+            toneOscillator.frequency.value = freq;
+            
+            gainNode.gain.setValueAtTime(0.3, toneContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, toneContext.currentTime + 2);
+            
+            toneOscillator.connect(gainNode);
+            gainNode.connect(toneContext.destination);
+            
+            toneOscillator.start();
+            toneOscillator.stop(toneContext.currentTime + 2);
+            
+            element.classList.add('playing');
+            setTimeout(() => element.classList.remove('playing'), 2000);
+        }
+
+        async function toggleTuner() {
+            if (isRunning) {
+                stopTuner();
+            } else {
+                await startTuner();
+            }
+        }
+
+        async function startTuner() {
+            try {
+                errorContainer.innerHTML = '';
+                
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 4096;
+
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                microphone = audioContext.createMediaStreamSource(stream);
+                microphone.connect(analyser);
+
+                isRunning = true;
+                startBtn.textContent = '⏹ Stop Tuner';
+                startBtn.classList.add('stop');
+                statusDot.classList.add('listening');
+                statusText.textContent = 'Listening...';
+
+                updatePitch();
+
+            } catch (err) {
+                console.error('Error:', err);
+                errorContainer.innerHTML = `
+                    <div class="error-msg">
+                        ⚠️ Could not access microphone. Please allow microphone access and try again.
+                    </div>
+                `;
+            }
+        }
+
+        function stopTuner() {
+            isRunning = false;
+            
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+            }
+            
+            if (microphone) {
+                microphone.disconnect();
+            }
+            
+            if (audioContext) {
+                audioContext.close();
+            }
+
+            startBtn.textContent = '🎤 Start Tuner';
+            startBtn.classList.remove('stop');
+            statusDot.classList.remove('listening');
+            statusText.textContent = 'Click Start to begin tuning';
+            noteDisplay.textContent = '--';
+            frequencyDisplay.textContent = '-- Hz';
+            centsValue.textContent = '0 cents';
+            centsValue.className = 'cents-value';
+            meterIndicator.style.left = '50%';
+            tunerDisplay.classList.remove('in-tune');
+        }
+
+        function updatePitch() {
+            if (!isRunning) return;
+
+            const buffer = new Float32Array(analyser.fftSize);
+            analyser.getFloatTimeDomainData(buffer);
+
+            const frequency = autoCorrelate(buffer, audioContext.sampleRate);
+
+            if (frequency !== -1) {
+                const noteNum = 12 * (Math.log2(frequency / 440));
+                const noteIndex = Math.round(noteNum) % 12;
+                const octave = Math.floor((Math.round(noteNum) + 69) / 12);
+                const noteName = noteStrings[(noteIndex + 12) % 12];
+                
+                // Calculate cents off
+                const cents = Math.round((noteNum - Math.round(noteNum)) * 100);
+
+                // Update display
+                noteDisplay.innerHTML = `${noteName}<span class="octave">${octave}</span>`;
+                frequencyDisplay.textContent = `${frequency.toFixed(1)} Hz`;
+                
+                // Update cents display
+                centsValue.textContent = `${cents > 0 ? '+' : ''}${cents} cents`;
+                
+                if (Math.abs(cents) <= 5) {
+                    centsValue.className = 'cents-value in-tune';
+                    tunerDisplay.classList.add('in-tune');
+                    statusText.textContent = '✓ In Tune!';
+                    statusDot.classList.add('in-tune');
+                } else if (cents < 0) {
+                    centsValue.className = 'cents-value flat';
+                    tunerDisplay.classList.remove('in-tune');
+                    statusText.textContent = 'Tune up ↑';
+                    statusDot.classList.remove('in-tune');
+                } else {
+                    centsValue.className = 'cents-value sharp';
+                    tunerDisplay.classList.remove('in-tune');
+                    statusText.textContent = 'Tune down ↓';
+                    statusDot.classList.remove('in-tune');
+                }
+
+                // Update meter
+                const meterPosition = 50 + (cents / 50) * 50;
+                meterIndicator.style.left = `${Math.max(0, Math.min(100, meterPosition))}%`;
+            }
+
+            rafId = requestAnimationFrame(updatePitch);
+        }
+
+        // Autocorrelation pitch detection
+        function autoCorrelate(buffer, sampleRate) {
+            const SIZE = buffer.length;
+            const MAX_SAMPLES = Math.floor(SIZE / 2);
+            let bestOffset = -1;
+            let bestCorrelation = 0;
+            let rms = 0;
+
+            // Calculate RMS
+            for (let i = 0; i < SIZE; i++) {
+                rms += buffer[i] * buffer[i];
+            }
+            rms = Math.sqrt(rms / SIZE);
+
+            // Not enough signal
+            if (rms < 0.01) return -1;
+
+            let lastCorrelation = 1;
+            for (let offset = 0; offset < MAX_SAMPLES; offset++) {
+                let correlation = 0;
+
+                for (let i = 0; i < MAX_SAMPLES; i++) {
+                    correlation += Math.abs((buffer[i]) - (buffer[i + offset]));
+                }
+
+                correlation = 1 - (correlation / MAX_SAMPLES);
+
+                if (correlation > 0.9 && correlation > lastCorrelation) {
+                    bestCorrelation = correlation;
+                    bestOffset = offset;
+                }
+
+                lastCorrelation = correlation;
+            }
+
+            if (bestCorrelation > 0.01 && bestOffset > 0) {
+                // Parabolic interpolation
+                const shift = (correlate(buffer, bestOffset + 1, MAX_SAMPLES) - 
+                              correlate(buffer, bestOffset - 1, MAX_SAMPLES)) / 
+                              correlate(buffer, bestOffset, MAX_SAMPLES);
+                return sampleRate / (bestOffset + (8 * shift));
+            }
+
+            return -1;
+        }
+
+        function correlate(buffer, offset, maxSamples) {
+            let correlation = 0;
+            for (let i = 0; i < maxSamples; i++) {
+                correlation += Math.abs((buffer[i]) - (buffer[i + offset]));
+            }
+            return 1 - (correlation / maxSamples);
+        }
+
+        // Initialize
+        renderReferenceNotes();
+    </script>
+</body>
+</html>
