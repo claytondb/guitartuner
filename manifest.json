@@ -1,0 +1,19 @@
+{
+  "name": "Guitar Tuner",
+  "short_name": "Tuner",
+  "description": "Free online chromatic tuner for guitar, bass, ukulele, and any instrument",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1a2e",
+  "theme_color": "#16213e",
+  "categories": ["music", "utilities"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

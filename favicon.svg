@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Background circle -->
+  <circle cx="50" cy="50" r="45" fill="#1a1a2e" stroke="#4ade80" stroke-width="3"/>
+  <!-- Tuning fork shape -->
+  <rect x="45" y="15" width="10" height="45" rx="2" fill="#4ade80"/>
+  <rect x="30" y="15" width="8" height="30" rx="2" fill="#4ade80"/>
+  <rect x="62" y="15" width="8" height="30" rx="2" fill="#4ade80"/>
+  <!-- Fork base -->
+  <rect x="38" y="55" width="24" height="8" rx="2" fill="#4ade80"/>
+  <rect x="46" y="60" width="8" height="25" rx="2" fill="#4ade80"/>
+  <!-- Sound waves -->
+  <path d="M20 40 Q15 50 20 60" stroke="#4ade80" stroke-width="2" fill="none" opacity="0.6"/>
+  <path d="M12 35 Q5 50 12 65" stroke="#4ade80" stroke-width="2" fill="none" opacity="0.4"/>
+  <path d="M80 40 Q85 50 80 60" stroke="#4ade80" stroke-width="2" fill="none" opacity="0.6"/>
+  <path d="M88 35 Q95 50 88 65" stroke="#4ade80" stroke-width="2" fill="none" opacity="0.4"/>
+</svg>
